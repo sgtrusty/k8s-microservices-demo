@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kafka
+spec:
+  selector:
+    matchLabels:
+      app: kafka
+  template:
+    metadata:
+      labels:
+        app: kafka
+    spec:
+      containers:
+        - name: kafka
+          image: apache/kafka:latest
+          ports:
+            - containerPort: 9092
+          readinessProbe:
+            tcpSocket:
+              port: 9092
+            initialDelaySeconds: 15
+            periodSeconds: 5
+          envFrom:
+            - configMapRef:
+                name: kafka-config
+          lifecycle:
+            postStart:
+              exec:
+                command:
+                  - /bin/sh
+                  - -c
+                  - |
+                    (
+                      sleep 2
+                      echo "Checking for Kafka availability..."
+                      until /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list > /dev/null 2>&1; do
+                        echo "Kafka not ready, retrying in 2s..."
+                        sleep 2
+                      done
+                      
+                      echo "Kafka is up. Creating topics..."
+                      for t in user.get user.get.reply user.validate user.update user.update.reply auth.validate.google auth.validate.google.reply; do
+                        /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
+                        --create --if-not-exists \
+                        --topic "$t" \
+                        --partitions 3 \
+                        --replication-factor 1
+                        --no-wait
+                      done
+                      echo "Topic creation complete."
+                    ) > /proc/1/fd/1 2>&1 &
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kafka
+spec:
+  selector:
+    app: kafka
+  ports:
+    - port: 9092
+      targetPort: 9092

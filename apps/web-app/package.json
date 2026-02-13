@@ -1,0 +1,54 @@
+{
+  "name": "@sgtrusty/web-app",
+  "displayName": "sgtrustyWeb - Frontend application using NextJS",
+  "description": "sgtrusty Technical Test: Frontend",
+  "version": "0.1.0",
+  "private": true,
+  "license": "CC",
+  "author": {
+    "name": "Santiago González",
+    "email": "sgonzalez.sdq@hotmail.com",
+    "url": "https://www.linkedin.com/in/sgdevel/"
+  },
+  "scripts": {
+    "build": "next build",
+    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
+    "start": "next start",
+    "start:dev": "next dev",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:cov": "jest --coverage",
+    "lint": "eslint",
+    "clean": "rimraf .next out node_modules",
+    "clean:build": "rimraf .next out"
+  },
+  "dependencies": {
+    "@next/eslint-plugin-next": "^16.1.1",
+    "@testing-library/react": "^16.3.1",
+    "@types/canvas-confetti": "^1.9.0",
+    "@sgtrusty/common": "workspace:*",
+    "canvas-confetti": "^1.9.4",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "next": "16.1.1",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "sonner": "^2.0.7"
+  },
+  "devDependencies": {
+    "@swc/jest": "^0.2.39",
+    "@tailwindcss/postcss": "^4",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "babel-plugin-react-compiler": "1.0.0",
+    "eslint": "^9",
+    "eslint-config-next": "16.1.1",
+    "jest": "^30.0.0",
+    "jest-environment-jsdom": "^30.2.0",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}

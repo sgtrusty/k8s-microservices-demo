@@ -1,0 +1,39 @@
+# Dependency directories
+node_modules/
+.pnpm-debug.log
+
+# Build outputs
+dist/
+.next/
+out/
+build/
+
+# IDE / OS files
+# .vscode/
+# .idea/
+# .DS_Store
+# *.log
+
+# Database
+*.sqlite
+*.sqlite-journal
+
+# Environment variables
+.env
+.env.local
+.env.production
+
+# Turbo/Cache
+.turbo
+
+# pnpm
+# https://github.com/orgs/pnpm/discussions/6936
+.pnpm-store/
+.pnpm-debug.log*
+pnpm-lock.yaml
+# Use own judgement whether to keep pnpm-lock
+# I run it in a sandboxed environment anyway
+# pnpm-lock.yaml
+
+# ts
+tsconfig*.tsbuildinfo

@@ -1,0 +1,35 @@
+{
+  "name": "@sgtrusty/common",
+  "version": "1.0.0",
+  "description": "Common logic for microservices",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "start:dev": "tsc --watch"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "peerDependencies": {
+    "@nestjs/common": "^11.0.1",
+    "@nestjs/config": "^3.0.0",
+    "@nestjs/core": "^11.0.1",
+    "@nestjs/typeorm": "^11.0.0",
+    "kafkajs": "^2.2.4",
+    "rxjs": "^7.0.0",
+    "typeorm": "^0.3.28"
+  },
+  "devDependencies": {
+    "@nestjs/config": "^3.0.0",
+    "@types/node": "^22.10.7",
+    "rxjs": "^7.0.0",
+    "typescript": "^5.0.0"
+  }
+}

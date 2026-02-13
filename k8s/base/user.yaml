@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user-service
+spec:
+  selector:
+    matchLabels:
+      app: user-service
+  template:
+    metadata:
+      labels:
+        app: user-service
+    spec:
+      initContainers:
+        - name: wait-for-kafka
+          image: busybox:latest
+          command:
+            - sh
+            - -c
+            - 'until nc -z kafka 9092; do echo waiting for kafka; sleep 2; done; sleep 10;'
+      containers:
+        - name: user-service
+          image: sgtrusty/user-service
+          ports:
+            - containerPort: 3000
+          env:
+            - name: MONGO_USER_URI
+              valueFrom: { configMapKeyRef: { name: app-config, key: MONGO_USER_URI } }
+            - name: KAFKA_BROKER
+              valueFrom: { configMapKeyRef: { name: app-config, key: KAFKA_BROKER } }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: user-service
+spec:
+  selector:
+    app: user-service
+  ports:
+    - port: 80
+      targetPort: 3000

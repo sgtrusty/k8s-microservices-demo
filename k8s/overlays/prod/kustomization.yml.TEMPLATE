@@ -1,0 +1,42 @@
+resources:
+  - ../../base
+
+configMapGenerator:
+  - name: app-config
+    literals:
+      - NODE_ENV=production
+      - GW_HOSTNAME=localhost
+      - GW_PORT=8080
+      - GW_USE_HTTPS=false
+      - KAFKA_BROKER=kafka:9092
+      - MONGO_USER_URI=mongodb://mongodb:27017/users
+      - AUTH_SERVICE_URL=http://auth-service
+      - USER_SERVICE_URL=http://user-service
+      - WEB_APP_URL=http://web-app
+  - name: kafka-config
+    literals:
+      - KAFKA_NODE_ID=1
+      - KAFKA_PROCESS_ROLES=broker,controller
+      - KAFKA_LISTENERS=PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
+      - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://kafka:9092
+      - KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER
+      - KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      - KAFKA_CONTROLLER_QUORUM_VOTERS=1@localhost:9093
+      - KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1
+      - KAFKA_SHARE_COORDINATOR_STATE_TOPIC_REPLICATION_FACTOR=1
+      - KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1
+      - KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1
+      - KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS=0
+      - KAFKA_CLUSTER_ID=6L6g3nShT-eMCtK--X86sw
+      - KAFKA_INTER_BROKER_LISTENER_NAME=PLAINTEXT
+      - KAFKA_AUTO_CREATE_TOPICS_ENABLE=false
+      
+patches:
+  - path: resources-patch.yml
+
+secretGenerator:
+  - name: app-secrets
+    literals:
+      - JWT_SECRET=prod-super-secret-key-123
+      - GOOGLE_CLIENT_ID=your-prod-id.google.com
+      - GOOGLE_CLIENT_SECRET=your-prod-secret

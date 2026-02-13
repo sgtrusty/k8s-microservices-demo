@@ -1,0 +1,49 @@
+FROM node:20-slim AS base
+ENV PNPM_HOME="/pnpm"
+ENV PATH="$PNPM_HOME:$PATH"
+RUN corepack enable
+
+WORKDIR /app
+
+# Stage 1: Install dependencies
+FROM base AS deps
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY apps/web-app/package.json ./apps/web-app/
+
+RUN pnpm install --filter web-app
+
+# Stage 2: Build the application
+FROM base AS builder
+WORKDIR /app
+
+# Bring over the workspace-filtered node_modules
+COPY --from=deps /app/node_modules ./node_modules
+COPY --from=deps /app/apps/web-app/node_modules ./apps/web-app/node_modules
+
+# Copy needed files from workspace
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY apps/web-app ./apps/web-app
+
+# Disable telemetry
+ENV NEXT_TELEMETRY_DISABLED=1
+
+RUN pnpm --filter web-app build
+
+# Stage 3: Production runner
+FROM node:20-slim AS runner
+WORKDIR /app
+
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+
+RUN addgroup --system --gid 1001 nodejs
+RUN adduser --system --uid 1001 nextjs
+
+# Copy standalone build and static files
+COPY --from=builder /app/apps/web-app/public ./apps/web-app/public
+COPY --from=builder --chown=nextjs:nodejs /app/apps/web-app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/apps/web-app/.next/static ./apps/web-app/.next/static
+
+USER nextjs
+
+CMD ["node", "apps/web-app/server.js"]

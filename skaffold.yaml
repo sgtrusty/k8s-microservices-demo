@@ -1,0 +1,56 @@
+apiVersion: skaffold/v4beta1
+kind: Config
+metadata:
+  name: sgtrusty-challenge
+build:
+  artifacts:
+    - image: sgtrusty/gateway
+      context: .
+      docker:
+        dockerfile: apps/gateway/Dockerfile
+      sync:
+        manual:
+          - src: 'apps/gateway/src/**/*.ts'
+            dest: .
+    - image: sgtrusty/auth-service
+      context: .
+      docker:
+        dockerfile: apps/auth-service/Dockerfile
+      sync:
+        manual:
+          - src: 'apps/auth-service/src/**/*.ts'
+            dest: .
+    - image: sgtrusty/user-service
+      context: .
+      docker:
+        dockerfile: apps/user-service/Dockerfile
+      sync:
+        manual:
+          - src: 'apps/user-service/src/**/*.ts'
+            dest: .
+    - image: sgtrusty/web-app
+      context: .
+      docker:
+        dockerfile: apps/web-app/Dockerfile
+        target: dev
+      sync:
+        manual:
+          - src: 'apps/web-app/src/**/*.{ts,tsx,scss,css}'
+            dest: .
+manifests:
+  kustomize:
+    paths:
+      - k8s/overlays/dev
+deploy:
+  kubectl: {}
+portForward:
+  - resourceType: service
+    resourceName: gateway
+    port: 3000
+    localPort: 8080
+profiles:
+  - name: prod
+    manifests:
+      kustomize:
+        paths:
+          - k8s/overlays/prod

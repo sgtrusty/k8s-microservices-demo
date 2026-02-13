@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gateway
+spec:
+  selector:
+    matchLabels:
+      app: gateway
+  template:
+    metadata:
+      labels:
+        app: gateway
+    spec:
+      initContainers:
+        - name: wait-for-kafka
+          image: busybox:latest
+          command:
+            - sh
+            - -c
+            - 'until nc -z kafka 9092; do echo waiting for kafka; sleep 2; done; sleep 15;'
+      containers:
+        - name: gateway
+          image: sgtrusty/gateway
+          ports:
+            - containerPort: 3000
+          env:
+            - name: KAFKA_BROKER
+              valueFrom: { configMapKeyRef: { name: app-config, key: KAFKA_BROKER } }
+            - name: GW_HOSTNAME
+              valueFrom: { configMapKeyRef: { name: app-config, key: GW_HOSTNAME } }
+            - name: GW_PORT
+              valueFrom: { configMapKeyRef: { name: app-config, key: GW_PORT } }
+            - name: GW_USE_HTTPS
+              valueFrom: { configMapKeyRef: { name: app-config, key: GW_USE_HTTPS } }
+            - name: AUTH_SERVICE_URL
+              valueFrom: { configMapKeyRef: { name: app-config, key: AUTH_SERVICE_URL } }
+            - name: USER_SERVICE_URL
+              valueFrom: { configMapKeyRef: { name: app-config, key: USER_SERVICE_URL } }
+            - name: WEB_APP_URL
+              valueFrom: { configMapKeyRef: { name: app-config, key: WEB_APP_URL } }
+            - name: JWT_SECRET
+              valueFrom: { secretKeyRef: { name: app-secrets, key: JWT_SECRET } }
+            - name: GOOGLE_CLIENT_ID
+              valueFrom: { secretKeyRef: { name: app-secrets, key: GOOGLE_CLIENT_ID } }
+            - name: GOOGLE_CLIENT_SECRET
+              valueFrom: { secretKeyRef: { name: app-secrets, key: GOOGLE_CLIENT_SECRET } }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway
+spec:
+  type: LoadBalancer
+  selector:
+    app: gateway
+  ports:
+    - port: 3000
+      targetPort: 3000

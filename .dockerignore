@@ -1,0 +1,23 @@
+# Build artifacts
+**/dist
+**/build
+**/*.tsbuildinfo
+
+# Dependencies
+**/node_modules
+
+# Local env files
+.env*
+!.env.example
+
+# Version control
+.git
+.gitignore
+
+## Virtualization
+**/Dockerfile*
+.skaffold
+.dockerignore
+
+# Logs
+*.log

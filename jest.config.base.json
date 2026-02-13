@@ -1,0 +1,23 @@
+{
+  "moduleFileExtensions": ["js", "json", "ts"],
+  "rootDir": "src",
+  "testRegex": ".*\\.spec\\.ts$",
+  "transform": {
+    "^.+\\.(t|j)s$": "ts-jest"
+  },
+  "collectCoverageFrom": [
+    "**/*.(t|j)s",
+    "!**/*.config.ts",
+    "!**/*.dto.ts",
+    "!**/*.module.ts",
+    "!main.ts",
+    "!orm-client/**"
+  ],
+  "coverageDirectory": "../coverage",
+  "testEnvironment": "node",
+  "moduleNameMapper": {
+    "^@sgtrusty/common$": "<rootDir>/../../common/src/index.ts",
+    "^src/(.*)$": "<rootDir>/$1"
+  },
+  "moduleDirectories": ["node_modules", "<rootDir>/../../node_modules"]
+}
